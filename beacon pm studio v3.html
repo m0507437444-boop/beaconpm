@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beacon PM — Social Media Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f;
+  --surface: #0d1120;
+  --surface2: #111828;
+  --surface3: #161e2e;
+  --gold: #c5a050;
+  --gold2: #e8c96a;
+  --gold-dim: rgba(197,160,80,0.15);
+  --gold-faint: rgba(197,160,80,0.06);
+  --text: #e8eaf2;
+  --text-dim: rgba(232,234,242,0.55);
+  --text-faint: rgba(232,234,242,0.25);
+  --border: rgba(197,160,80,0.12);
+  --border2: rgba(255,255,255,0.06);
+  --green: #2ecc71;
+  --red: #e74c3c;
+  --blue: #4a9eff;
+  --radius: 12px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  font-family: 'Tajawal', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+/* NAV */
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-brand { display: flex; align-items: center; gap: 12px; }
+.nav-logo {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: linear-gradient(135deg, #0a1628, #1a2a4a);
+  border: 1.5px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px; font-weight: 700; color: var(--gold);
+}
+.nav-name { font-size: 15px; font-weight: 700; }
+.nav-sub { font-size: 10px; color: var(--text-faint); letter-spacing: 2px; text-transform: uppercase; }
+.nav-status {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(46,204,113,0.08);
+  border: 1px solid rgba(46,204,113,0.2);
+  padding: 6px 14px; border-radius: 20px;
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,0.4)}50%{box-shadow:0 0 0 5px rgba(46,204,113,0)} }
+.status-text { font-size: 11px; color: var(--green); font-weight: 600; letter-spacing: 1px; }
+
+/* TABS */
+.tabs {
+  display: flex; gap: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+}
+.tab {
+  padding: 12px 20px; font-size: 13px; font-weight: 600;
+  color: var(--text-faint); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s; letter-spacing: 0.5px;
+  display: flex; align-items: center; gap: 8px;
+}
+.tab:hover { color: var(--text-dim); }
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.tab-count {
+  background: var(--gold-dim); color: var(--gold);
+  font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 700;
+}
+
+/* MAIN */
+.main {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 0; flex: 1;
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 20px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 20px;
+  max-height: calc(100vh - 115px);
+}
+.sidebar-title {
+  font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); font-weight: 600; margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+
+/* Idea bank */
+.idea-item {
+  background: var(--gold-faint);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px;
+  cursor: pointer; transition: all 0.2s;
+  margin-bottom: 6px;
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.idea-item:hover { background: var(--gold-dim); border-color: rgba(197,160,80,0.3); }
+.idea-item.used { opacity: 0.4; }
+.idea-emoji { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.idea-content { flex: 1; }
+.idea-type { font-size: 9px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; }
+.idea-text { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+.suggest-btn {
+  width: 100%; padding: 10px;
+  background: linear-gradient(135deg, rgba(197,160,80,0.1), rgba(197,160,80,0.05));
+  border: 1px dashed rgba(197,160,80,0.3);
+  border-radius: 8px; cursor: pointer;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 12px; color: var(--gold); font-weight: 600;
+  letter-spacing: 1px; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.suggest-btn:hover { background: var(--gold-dim); border-color: var(--gold); }
+.suggest-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Type selector */
+.type-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.type-chip {
+  padding: 5px 12px; border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--gold-faint);
+  font-size: 11px; color: var(--text-dim);
+  cursor: pointer; transition: all 0.15s;
+  font-family: 'Tajawal', sans-serif;
+}
+.type-chip:hover, .type-chip.active {
+  background: var(--gold-dim); border-color: rgba(197,160,80,0.35); color: var(--gold2);
+}
+
+/* WORKSPACE */
+.workspace {
+  background: var(--bg);
+  padding: 24px; overflow-y: auto;
+  max-height: calc(100vh - 115px);
+  display: flex; flex-direction: column; gap: 18px;
+}
+
+/* Generate bar */
+.generate-bar {
+  display: flex; gap: 10px; align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+}
+.gen-input {
+  flex: 1; background: var(--surface2);
+  border: 1px solid var(--border2); border-radius: 8px;
+  padding: 10px 14px; font-family: 'Tajawal', sans-serif;
+  font-size: 14px; color: var(--text); outline: none; direction: rtl;
+}
+.gen-input::placeholder { color: var(--text-faint); }
+.gen-input:focus { border-color: rgba(197,160,80,0.3); }
+.gen-btn {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #07090f; border: none; cursor: pointer;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 13px; font-weight: 800; letter-spacing: 1px;
+  padding: 10px 18px; border-radius: 8px; transition: all 0.2s;
+  white-space: nowrap; display: flex; align-items: center; gap: 6px;
+}
+.gen-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(197,160,80,0.3); }
+.gen-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Loading */
+.loading-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 36px;
+  display: none; flex-direction: column; align-items: center; gap: 14px;
+}
+.loading-spinner {
+  width: 38px; height: 38px; border: 2px solid var(--border);
+  border-top-color: var(--gold); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 13px; color: var(--text-dim); letter-spacing: 1px; }
+.loading-step { font-size: 11px; color: var(--text-faint); }
+
+/* Empty */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; padding: 60px 40px; text-align: center;
+}
+.empty-icon { font-size: 44px; opacity: 0.25; }
+.empty-title { font-size: 17px; font-weight: 700; color: var(--text-dim); }
+.empty-sub { font-size: 13px; color: var(--text-faint); line-height: 1.7; }
+
+/* Post card */
+.post-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  animation: fadeIn 0.4s ease both;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+
+.post-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border2);
+}
+.post-type-badge {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.post-actions { display: flex; gap: 6px; }
+.action-btn {
+  padding: 5px 12px; border-radius: 6px; border: 1px solid;
+  font-family: 'Tajawal', sans-serif; font-size: 11px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-approve { background: rgba(46,204,113,0.1); border-color: rgba(46,204,113,0.3); color: var(--green); }
+.btn-approve:hover { background: rgba(46,204,113,0.2); }
+.btn-reject { background: rgba(231,76,60,0.1); border-color: rgba(231,76,60,0.3); color: var(--red); }
+.btn-reject:hover { background: rgba(231,76,60,0.2); }
+.btn-edit { background: rgba(74,158,255,0.1); border-color: rgba(74,158,255,0.3); color: var(--blue); }
+.btn-edit:hover { background: rgba(74,158,255,0.2); }
+
+.post-card-body { display: grid; grid-template-columns: 1fr 200px; }
+
+.post-content { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.content-label {
+  font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--text-faint); font-weight: 500; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 8px;
+}
+.content-label::after { content:''; flex:1; height:1px; background: var(--border2); }
+.content-text {
+  font-size: 13px; color: var(--text-dim); line-height: 1.9;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 12px 14px; white-space: pre-line;
+}
+.hashtags-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.hashtag {
+  background: var(--gold-faint); border: 1px solid var(--border);
+  color: rgba(197,160,80,0.7); font-size: 10px;
+  padding: 3px 9px; border-radius: 10px; font-weight: 500;
+}
+.meta-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.meta-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 4px 10px; font-size: 11px; color: var(--text-dim);
+}
+.meta-badge .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.post-preview {
+  border-right: 1px solid var(--border2);
+  padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.preview-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-faint); }
+.preview-img {
+  width: 100%; aspect-ratio: 1;
+  background: linear-gradient(135deg, #0c1628, #0a1020);
+  border-radius: 8px; border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.pi-bg { position: absolute; inset:0; background: radial-gradient(ellipse at 30% 80%, rgba(197,160,80,0.08), transparent 60%); }
+.pi-corner-tl { position:absolute; top:8px; right:8px; width:24px; height:24px; border-top:1px solid rgba(197,160,80,0.4); border-right:1px solid rgba(197,160,80,0.4); }
+.pi-corner-br { position:absolute; bottom:8px; left:8px; width:24px; height:24px; border-bottom:1px solid rgba(197,160,80,0.4); border-left:1px solid rgba(197,160,80,0.4); }
+.pi-logo { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; color:#fff; letter-spacing:-1px; position:relative; z-index:1; }
+.pi-logo span { color:var(--gold); font-style:italic; font-weight:300; }
+.pi-tag { font-size:7px; letter-spacing:3px; color:var(--gold); text-transform:uppercase; position:relative; z-index:1; margin-top:3px; }
+.pi-line { width:30px; height:1px; background:linear-gradient(90deg,var(--gold),transparent); position:relative; z-index:1; margin:5px 0; }
+.pi-text { font-size:8px; color:var(--text-dim); text-align:center; position:relative; z-index:1; padding:0 8px; line-height:1.5; }
+
+.schedule-pick { display:flex; gap:5px; }
+.schedule-pick select {
+  flex:1; background:var(--surface2); border:1px solid var(--border2);
+  border-radius:6px; color:var(--text); font-family:'Tajawal',sans-serif;
+  font-size:10px; padding:5px; outline:none; cursor:pointer;
+}
+
+/* Queue panel inside tab */
+.queue-list { display: flex; flex-direction: column; gap: 8px; padding: 24px; }
+.queue-item {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 12px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px;
+}
+.queue-item.approved { border-color: rgba(46,204,113,0.2); }
+.queue-item.rejected { border-color: rgba(231,76,60,0.15); opacity: 0.5; }
+.queue-left { flex:1; }
+.queue-type { font-size: 10px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+.queue-preview { font-size: 12px; color: var(--text-faint); }
+.queue-status {
+  font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 4px; font-weight: 700; white-space: nowrap;
+}
+.queue-status.approved { background: rgba(46,204,113,0.1); color: var(--green); }
+.queue-status.rejected { background: rgba(231,76,60,0.1); color: var(--red); }
+
+/* Notification */
+.notification {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--surface); border: 1px solid rgba(46,204,113,0.25);
+  border-radius: 10px; padding: 12px 20px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; z-index: 200;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.notification.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">BPM</div>
+    <div>
+      <div class="nav-name">Beacon PM</div>
+      <div class="nav-sub">Social Media Agent</div>
+    </div>
+  </div>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    <div class="status-text">الإيجنت نشط</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('generate', this)">⚡ توليد محتوى</div>
+  <div class="tab" onclick="switchTab('studio', this)">🎨 استوديو الصور</div>
+  <div class="tab" onclick="switchTab('queue', this)">📋 قائمة الانتظار <span class="tab-count" id="queueCount">0</span></div>
+  <div class="tab" onclick="switchTab('bank', this)">💡 بنك الأفكار <span class="tab-count">30</span></div>
+</div>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div>
+      <div class="sidebar-title">نوع البوست</div>
+      <div class="type-chips">
+        <div class="type-chip active" onclick="selectType(this,'تعريفي')">🏗️ تعريفي</div>
+        <div class="type-chip" onclick="selectType(this,'خدمة')">🪟 خدمة</div>
+        <div class="type-chip" onclick="selectType(this,'مشروع')">📸 مشروع</div>
+        <div class="type-chip" onclick="selectType(this,'تعليمي')">💡 تعليمي</div>
+        <div class="type-chip" onclick="selectType(this,'عرض')">💰 عرض</div>
+        <div class="type-chip" onclick="selectType(this,'تفاعل')">🔥 تفاعلي</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-title">بنك الأفكار</div>
+      <div id="ideaBank"></div>
+      <button class="suggest-btn" id="suggestBtn" onclick="suggestIdeas()">
+        <span>✨</span> اقترح أفكار جديدة
+      </button>
+    </div>
+
+  </div>
+
+  <!-- WORKSPACE -->
+  <div class="workspace" id="workspace">
+
+    <!-- Generate Tab -->
+    <div id="tab-generate">
+      <div class="generate-bar">
+        <input class="gen-input" id="topicInput"
+          placeholder="اكتب فكرة البوست أو اختر من بنك الأفكار على اليسار..."
+          onkeydown="if(event.key==='Enter') generatePost()"/>
+        <button class="gen-btn" id="genBtn" onclick="generatePost()">
+          <span>⚡</span> توليد
+        </button>
+      </div>
+
+      <div class="loading-card" id="loadingCard">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">الإيجنت يولّد المحتوى...</div>
+        <div class="loading-step" id="loadingStep">يحلل الفكرة...</div>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">✦</div>
+        <div class="empty-title">جاهز لتوليد المحتوى</div>
+        <div class="empty-sub">
+          اختر فكرة من بنك الأفكار على اليسار<br>
+          أو اكتب فكرتك الخاصة وضغط توليد<br>
+          ثم راجع ووافق أو ارفض ✅
+        </div>
+      </div>
+
+      <div id="postsContainer"></div>
+    </div>
+
+    <!-- Queue Tab -->
+    <div id="tab-queue" style="display:none">
+      <div class="queue-list" id="queueList">
+        <div style="text-align:center;padding:60px;color:var(--text-faint);font-size:13px;">
+          لا يوجد محتوى في الانتظار بعد
+        </div>
+      </div>
+    </div>
+
+    <!-- Studio Tab -->
+    <div id="tab-studio" style="display:none;padding:24px;">
+
+      <!-- Studio Controls -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+
+        <!-- Left: Settings -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:14px;">
+
+          <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--border);">إعدادات الصورة</div>
+
+          <!-- Image type -->
+          <div>
+            <div style="font-size:11px;color:var(--text-faint);margin-bottom:8px;letter-spacing:1px;">نوع الصورة</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="imgTypeChips">
+              <div class="type-chip active" onclick="selectImgType(this,'واجهة زجاجية')">🪟 واجهة زجاجية</div>
+              <div class="type-chip" onclick="selectImgType(this,'هيكل معدني')">⚙️ هيكل معدني</div>
+              <div class="type-chip" onclick="selectImgType(this,'مبنى تجاري')">🏢 مبنى تجاري</div>
+              <div class="type-chip" onclick="selectImgType(this,'فيلا سكنية')">🏠 فيلا سكنية</div>
+              <div class="type-chip" onclick="selectImgType(this,'مظلة معدنية')">⛺ مظلة معدنية</div>
+              <div class="type-chip" onclick="selectImgType(this,'داخلي زجاجي')">✨ داخلي زجاجي</div>
+            </div>
+          </div>
+
+          <!-- Style -->
+          <div>
+            <div style="font-size:11px;color:var(--text-faint);margin-bottom:8px;letter-spacing:1px;">الأسلوب البصري</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="imgStyleChips">
+              <div class="type-chip active" onclick="selectImgStyle(this,'احترافي فاخر')">💎 فاخر</div>
+              <div class="type-chip" onclick="selectImgStyle(this,'حديث عصري')">🔷 عصري</div>
+              <div class="type-chip" onclick="selectImgStyle(this,'ذهبية الغروب')">🌅 غروب</div>
+              <div class="type-chip" onclick="selectImgStyle(this,'ليلي مضيء')">🌙 ليلي</div>
+            </div>
+          </div>
+
+          <!-- Overlay style -->
+          <div>
+            <div style="font-size:11px;color:var(--text-faint);margin-bottom:8px;letter-spacing:1px;">تصميم الـ Overlay</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="overlayChips">
+              <div class="type-chip active" onclick="selectOverlay(this,'full')">🎨 كامل</div>
+              <div class="type-chip" onclick="selectOverlay(this,'minimal')">✦ مينيمال</div>
+              <div class="type-chip" onclick="selectOverlay(this,'none')">📷 بدون</div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <div style="font-size:11px;color:var(--text-faint);margin-bottom:8px;letter-spacing:1px;">وصف إضافي (اختياري)</div>
+            <textarea id="studioDesc" placeholder="مثلاً: مبنى في الرياض، ألوان فاتحة، تصميم معاصر..."
+              style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px;color:var(--text);font-family:Tajawal,sans-serif;font-size:13px;direction:rtl;outline:none;resize:none;min-height:70px;line-height:1.6;"></textarea>
+          </div>
+
+          <!-- Text on image -->
+          <div>
+            <div style="font-size:11px;color:var(--text-faint);margin-bottom:8px;letter-spacing:1px;">نص على الصورة</div>
+            <input id="studioText" placeholder="حيث الدقة تبني، والجمال يدوم"
+              style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px;color:var(--text);font-family:Tajawal,sans-serif;font-size:13px;direction:rtl;outline:none;"/>
+          </div>
+
+          <button class="gen-btn" style="width:100%;justify-content:center;" onclick="generateStudioImage()">
+            <span>🎨</span> توليد الصورة
+          </button>
+        </div>
+
+        <!-- Right: Preview -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;">
+
+          <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--border);">معاينة الصورة</div>
+
+          <div id="studioPreview" style="width:100%;aspect-ratio:1;background:linear-gradient(135deg,#0c1628,#0a1020);border-radius:10px;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;">
+            <div style="font-size:32px;opacity:0.2;">🎨</div>
+            <div style="font-size:12px;color:var(--text-faint);">اضغط توليد لإنشاء الصورة</div>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <button class="action-btn btn-edit" style="flex:1;" onclick="generateStudioImage()">🔄 توليد جديد</button>
+            <button class="action-btn btn-approve" style="flex:1;" onclick="downloadStudioImage()">⬇️ تحميل</button>
+          </div>
+
+          <div id="studioLoading" style="display:none;text-align:center;padding:20px;color:var(--text-faint);font-size:12px;">
+            <div class="loading-spinner" style="width:28px;height:28px;margin:0 auto 10px;"></div>
+            يولّد صورة احترافية بـ DALL-E HD...
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Gallery -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+        <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px;">معرض الصور المولّدة</div>
+        <div id="studioGallery" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+          <div style="text-align:center;padding:40px;color:var(--text-faint);font-size:12px;grid-column:1/-1;">
+            الصور المولّدة ستظهر هنا
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bank Tab -->
+    <div id="tab-bank" style="display:none;padding:24px;">
+      <div id="fullBankList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Notification -->
+<div class="notification" id="notification">
+  <span id="notifIcon">✅</span>
+  <span id="notifText"></span>
+</div>
+
+<script>
+let selectedType = 'تعريفي';
+let postCounter = 0;
+let queueCount = 0;
+
+// ===== IMAGE STUDIO =====
+let studioImgType = 'واجهة زجاجية';
+let studioStyle = 'احترافي فاخر';
+let studioOverlay = 'full';
+let studioLastUrl = null;
+
+function selectImgType(el, type) {
+  document.querySelectorAll('#imgTypeChips .type-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  studioImgType = type;
+}
+function selectImgStyle(el, style) {
+  document.querySelectorAll('#imgStyleChips .type-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  studioStyle = style;
+}
+function selectOverlay(el, overlay) {
+  document.querySelectorAll('#overlayChips .type-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  studioOverlay = overlay;
+}
+
+async function generateStudioImage() {
+  const desc = document.getElementById('studioDesc').value.trim();
+  const text = document.getElementById('studioText').value.trim() || 'حيث الدقة تبني، والجمال يدوم';
+
+  const preview = document.getElementById('studioPreview');
+  const loading = document.getElementById('studioLoading');
+
+  preview.style.display = 'none';
+  loading.style.display = 'block';
+
+  const prompt = `Ultra high quality ${studioStyle} architectural photography, ${studioImgType}, Saudi Arabia construction project, Beacon PM company. ${desc ? desc + '.' : ''} Professional exterior shot, cinematic lighting, sharp details, photorealistic, 8k, no text, no watermark, award winning architecture photography.`;
+
+  try {
+    const response = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${OPENAI_KEY}`
+      },
+      body: JSON.stringify({
+        model: "dall-e-3",
+        prompt: prompt,
+        n: 1,
+        size: "1024x1024",
+        quality: "hd"
+      })
+    });
+
+    const data = await response.json();
+    const imgUrl = data.data[0].url;
+    studioLastUrl = imgUrl;
+
+    loading.style.display = 'none';
+    preview.style.display = 'block';
+
+    if (studioOverlay === 'none') {
+      // Show raw photo
+      preview.innerHTML = `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" crossorigin="anonymous"/>`;
+    } else {
+      // Apply overlay
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = 'width:100%;height:100%;border-radius:10px;display:block;';
+      preview.innerHTML = '';
+      preview.appendChild(canvas);
+      applyStudioOverlay(imgUrl, text, canvas, studioOverlay);
+    }
+
+    // Add to gallery
+    addToGallery(imgUrl, text, studioImgType);
+    showNotif('🎨', `تم توليد صورة <strong>${studioImgType}</strong> احترافية ✅`);
+
+  } catch(e) {
+    loading.style.display = 'none';
+    preview.style.display = 'block';
+    preview.innerHTML = `<div style="color:var(--red);font-size:13px;text-align:center;padding:20px;">فشل التوليد — حاول مرة ثانية</div>`;
+    showNotif('❌', 'فشل التوليد — <strong>حاول مرة ثانية</strong>');
+  }
+}
+
+function applyStudioOverlay(imgUrl, text, canvas, overlayType) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = 1080; canvas.height = 1080;
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0, 1080, 1080);
+
+    if (overlayType === 'full') {
+      // Heavy branded overlay
+      const grad = ctx.createLinearGradient(0, 350, 0, 1080);
+      grad.addColorStop(0, 'rgba(6,8,15,0)');
+      grad.addColorStop(0.55, 'rgba(6,8,15,0.75)');
+      grad.addColorStop(1, 'rgba(6,8,15,0.96)');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
+
+      const topGrad = ctx.createLinearGradient(0, 0, 0, 180);
+      topGrad.addColorStop(0, 'rgba(6,8,15,0.85)');
+      topGrad.addColorStop(1, 'rgba(6,8,15,0)');
+      ctx.fillStyle = topGrad; ctx.fillRect(0, 0, 1080, 180);
+
+    } else if (overlayType === 'minimal') {
+      // Light overlay bottom only
+      const grad = ctx.createLinearGradient(0, 600, 0, 1080);
+      grad.addColorStop(0, 'rgba(6,8,15,0)');
+      grad.addColorStop(1, 'rgba(6,8,15,0.9)');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
+    }
+
+    // Gold borders
+    const goldGrad = ctx.createLinearGradient(0, 0, 1080, 0);
+    goldGrad.addColorStop(0, 'rgba(197,160,80,0)');
+    goldGrad.addColorStop(0.3, '#c5a050');
+    goldGrad.addColorStop(0.7, '#e8c96a');
+    goldGrad.addColorStop(1, 'rgba(197,160,80,0)');
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(0, 0, 1080, 4);
+    ctx.fillRect(0, 1076, 1080, 4);
+
+    // Corner brackets
+    ctx.strokeStyle = 'rgba(197,160,80,0.65)'; ctx.lineWidth = 2.5;
+    [[40,40,90,40,40,90],[990,40,1040,40,1040,90],[40,990,40,1040,90,1040],[990,1040,1040,1040,1040,990]].forEach(([x1,y1,x2,y2,x3,y3]) => {
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineTo(x3,y3); ctx.stroke();
+    });
+
+    if (overlayType !== 'none') {
+      // BPM top right
+      ctx.font = 'bold 22px serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.textAlign = 'left'; ctx.letterSpacing = '6px';
+      ctx.fillText('BPM', 56, 68);
+
+      // Tag badge
+      ctx.fillStyle = 'rgba(197,160,80,0.12)';
+      ctx.strokeStyle = 'rgba(197,160,80,0.35)'; ctx.lineWidth = 1;
+      ctx.fillRect(820, 42, 218, 32); ctx.strokeRect(820, 42, 218, 32);
+      ctx.font = '500 12px Tajawal, Arial';
+      ctx.fillStyle = '#c5a050'; ctx.textAlign = 'right';
+      ctx.fillText('مقاولات · زجاج · معدن', 1026, 63);
+
+      // Company name bottom
+      ctx.font = 'bold 64px serif';
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right';
+      ctx.fillText('BEACON', 1040, 890);
+      ctx.font = 'italic 300 64px serif';
+      ctx.fillStyle = '#c5a050';
+      const bw = ctx.measureText('BEACON ').width;
+      ctx.fillText('PM', 1040 - bw + 20, 890);
+
+      ctx.font = '400 13px Tajawal, Arial';
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.textAlign = 'right'; ctx.letterSpacing = '3px';
+      ctx.fillText('PROJECT MANAGEMENT & CONSTRUCTION', 1040, 916);
+
+      // Gold line + diamond
+      ctx.strokeStyle = '#c5a050'; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
+      ctx.beginPath(); ctx.moveTo(40, 934); ctx.lineTo(180, 934); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#c5a050'; ctx.save();
+      ctx.translate(193, 934); ctx.rotate(Math.PI/4);
+      ctx.fillRect(-4,  -4, 8, 8); ctx.restore();
+
+      // Post text
+      ctx.font = '700 24px Tajawal, Arial';
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right';
+      wrapText(ctx, text, 1040, 972, 880, 32);
+
+      // Tagline
+      ctx.font = '300 16px Tajawal, Arial';
+      ctx.fillStyle = 'rgba(197,160,80,0.65)'; ctx.textAlign = 'right';
+      ctx.fillText('حيث الدقة تبني، والجمال يدوم', 1040, 1024);
+
+      // Website
+      ctx.font = '400 14px Arial';
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.textAlign = 'left';
+      ctx.fillText('beacon-pm.net', 44, 1024);
+    }
+
+    studioLastUrl = canvas.toDataURL('image/jpeg', 0.95);
+    const container = canvas.parentElement;
+    container.innerHTML = `<img src="${studioLastUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>`;
+  };
+  img.onerror = () => {
+    const container = canvas.parentElement;
+    container.innerHTML = `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>`;
+    studioLastUrl = imgUrl;
+  };
+  img.src = imgUrl;
+}
+
+function addToGallery(imgUrl, text, type) {
+  const gallery = document.getElementById('studioGallery');
+  const empty = gallery.querySelector('div[style*="grid-column"]');
+  if (empty) empty.remove();
+
+  const item = document.createElement('div');
+  item.style.cssText = 'position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:pointer;border:1px solid var(--border);';
+  item.innerHTML = `
+    <img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;" crossorigin="anonymous"/>
+    <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.8));padding:8px;font-size:10px;color:rgba(255,255,255,0.7);">${type}</div>
+    <div style="position:absolute;top:6px;right:6px;background:rgba(197,160,80,0.9);color:#000;font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;">HD</div>`;
+  item.onclick = () => {
+    studioLastUrl = imgUrl;
+    const preview = document.getElementById('studioPreview');
+    preview.style.display = 'block';
+    preview.innerHTML = `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>`;
+  };
+  gallery.prepend(item);
+}
+
+function downloadStudioImage() {
+  if (!studioLastUrl) {
+    showNotif('⚠️', 'ولّد صورة أولاً <strong>ثم حمّلها</strong>');
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = studioLastUrl;
+  a.download = `beacon-pm-${Date.now()}.jpg`;
+  a.click();
+  showNotif('⬇️', 'جاري التحميل <strong>✅</strong>');
+}
+const ideaBank = [
+  { type: 'تعريفي', emoji: '🏗️', text: 'من نحن وما قصة تأسيس Beacon PM' },
+  { type: 'تعريفي', emoji: '✨', text: 'لماذا نختلف عن شركات المقاولات الأخرى' },
+  { type: 'تعريفي', emoji: '🎯', text: 'رؤيتنا وقيمنا في العمل' },
+  { type: 'تعريفي', emoji: '👷', text: 'فريقنا المتخصص والخبرة التراكمية' },
+  { type: 'خدمة', emoji: '🪟', text: 'الواجهات الزجاجية الكاملة Curtain Wall' },
+  { type: 'خدمة', emoji: '🚪', text: 'أبواب ونوافذ زجاجية للمباني السكنية' },
+  { type: 'خدمة', emoji: '🏢', text: 'كلادينج زجاجي للمباني التجارية' },
+  { type: 'خدمة', emoji: '⚙️', text: 'الإنشاءات المعدنية والهناجر' },
+  { type: 'خدمة', emoji: '🏗️', text: 'المظلات والأسقف المعدنية' },
+  { type: 'خدمة', emoji: '🔩', text: 'الدرابزينات والحواجز المعدنية الزجاجية' },
+  { type: 'مشروع', emoji: '📸', text: 'صور مشروع واجهة فيلا في الرياض' },
+  { type: 'مشروع', emoji: '🏆', text: 'مشروع منجز — مبنى تجاري بالكامل' },
+  { type: 'مشروع', emoji: '🔄', text: 'قبل وبعد — تحويل واجهة قديمة لعصرية' },
+  { type: 'مشروع', emoji: '⏱️', text: 'كيف أنجزنا مشروع في وقت قياسي' },
+  { type: 'تعليمي', emoji: '💡', text: 'ليش الواجهات الزجاجية أفضل للمباني الحديثة؟' },
+  { type: 'تعليمي', emoji: '🌡️', text: 'كيف تختار زجاج عازل للحرارة في السعودية' },
+  { type: 'تعليمي', emoji: '🔍', text: 'الفرق بين أنواع الزجاج المعماري' },
+  { type: 'تعليمي', emoji: '💰', text: 'كم تكلفة الواجهة الزجاجية؟ دليل شامل' },
+  { type: 'تعليمي', emoji: '🛡️', text: 'أهمية الضمان في أعمال الواجهات الزجاجية' },
+  { type: 'تعليمي', emoji: '📐', text: '٥ أخطاء شائعة في تركيب الواجهات الزجاجية' },
+  { type: 'عرض', emoji: '💰', text: 'عرض خاص على تركيب الواجهات الزجاجية' },
+  { type: 'عرض', emoji: '🎁', text: 'معاينة مجانية لمشروعك في الرياض' },
+  { type: 'عرض', emoji: '📦', text: 'باقة شاملة — زجاج + معدن + تركيب' },
+  { type: 'تفاعل', emoji: '🔥', text: 'ايش أكثر شيء يهمك في الواجهة؟ شكل أو جودة؟' },
+  { type: 'تفاعل', emoji: '🤔', text: 'كم ميزانيتك المثالية للواجهة الزجاجية؟' },
+  { type: 'تفاعل', emoji: '⭐', text: 'شهادة عميل راضٍ عن شغلنا' },
+  { type: 'تفاعل', emoji: '🗳️', text: 'صوّت: واجهة زجاج كامل أو جزئي؟' },
+  { type: 'تفاعل', emoji: '📍', text: 'أي منطقة في الرياض تبغى نوصلها؟' },
+  { type: 'مشروع', emoji: '🌆', text: 'جولة في أحد مشاريعنا المنجزة' },
+  { type: 'تعليمي', emoji: '🔧', text: 'كيف نضمن جودة التركيب في كل مشروع' },
+];
+
+// Render idea bank sidebar (show 8)
+function renderIdeaBankSidebar() {
+  const container = document.getElementById('ideaBank');
+  container.innerHTML = '';
+  ideaBank.slice(0, 8).forEach((idea, i) => {
+    const el = document.createElement('div');
+    el.className = 'idea-item';
+    el.innerHTML = `<span class="idea-emoji">${idea.emoji}</span>
+      <div class="idea-content">
+        <div class="idea-type">${idea.type}</div>
+        <div class="idea-text">${idea.text}</div>
+      </div>`;
+    el.onclick = () => {
+      document.getElementById('topicInput').value = idea.text;
+      selectedType = idea.type;
+      document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+      switchToGenerateTab();
+    };
+    container.appendChild(el);
+  });
+}
+
+// Render full bank tab
+function renderFullBank() {
+  const container = document.getElementById('fullBankList');
+  container.innerHTML = '';
+  const grouped = {};
+  ideaBank.forEach(idea => {
+    if (!grouped[idea.type]) grouped[idea.type] = [];
+    grouped[idea.type].push(idea);
+  });
+  Object.entries(grouped).forEach(([type, ideas]) => {
+    const section = document.createElement('div');
+    section.style.marginBottom = '24px';
+    section.innerHTML = `<div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">${type}</div>`;
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+    ideas.forEach(idea => {
+      const el = document.createElement('div');
+      el.className = 'idea-item';
+      el.style.margin = '0';
+      el.innerHTML = `<span class="idea-emoji">${idea.emoji}</span>
+        <div class="idea-content">
+          <div class="idea-text">${idea.text}</div>
+        </div>`;
+      el.onclick = () => {
+        document.getElementById('topicInput').value = idea.text;
+        selectedType = idea.type;
+        switchToGenerateTab();
+      };
+      grid.appendChild(el);
+    });
+    section.appendChild(grid);
+    container.appendChild(section);
+  });
+}
+
+function switchToGenerateTab() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab')[0].classList.add('active');
+  document.getElementById('tab-generate').style.display = 'block';
+  document.getElementById('tab-queue').style.display = 'none';
+  document.getElementById('tab-bank').style.display = 'none';
+}
+
+// Suggest new ideas via AI
+async function suggestIdeas() {
+  const btn = document.getElementById('suggestBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span>⏳</span> جاري التوليد...';
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+        "x-api-key": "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",
+        "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: `أنت خبير سوشل ميديا لشركة مقاولات سعودية "Beacon PM" متخصصة في الواجهات الزجاجية والإنشاءات المعدنية والمقاولات العامة.
+
+اقترح 6 أفكار بوستات جديدة وإبداعية لانستقرام غير مكررة.
+
+أجب بـ JSON فقط بدون أي نص إضافي:
+[
+  {"type": "نوع البوست", "emoji": "إيموجي", "text": "فكرة البوست بالعربي"},
+  ...
+]
+
+الأنواع المتاحة: تعريفي، خدمة، مشروع، تعليمي، عرض، تفاعل`
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const raw = data.content[0].text.replace(/```json|```/g, '').trim();
+    const newIdeas = JSON.parse(raw);
+
+    const container = document.getElementById('ideaBank');
+    newIdeas.forEach(idea => {
+      const el = document.createElement('div');
+      el.className = 'idea-item';
+      el.style.borderColor = 'rgba(197,160,80,0.3)';
+      el.innerHTML = `<span class="idea-emoji">${idea.emoji}</span>
+        <div class="idea-content">
+          <div class="idea-type">${idea.type} ✨ جديد</div>
+          <div class="idea-text">${idea.text}</div>
+        </div>`;
+      el.onclick = () => {
+        document.getElementById('topicInput').value = idea.text;
+        selectedType = idea.type;
+        switchToGenerateTab();
+      };
+      container.prepend(el);
+    });
+
+    showNotif('✨', `تم توليد <strong>${newIdeas.length} أفكار جديدة</strong>`);
+
+  } catch(e) {
+    showNotif('❌', 'فشل التوليد — <strong>حاول مرة ثانية</strong>');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>✨</span> اقترح أفكار جديدة';
+}
+
+// Select type
+function selectType(el, type) {
+  document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedType = type;
+}
+
+// Switch tabs
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-generate').style.display = tab === 'generate' ? 'block' : 'none';
+  document.getElementById('tab-studio').style.display = tab === 'studio' ? 'block' : 'none';
+  document.getElementById('tab-queue').style.display = tab === 'queue' ? 'block' : 'none';
+  document.getElementById('tab-bank').style.display = tab === 'bank' ? 'block' : 'none';
+  if (tab === 'bank') renderFullBank();
+}
+
+// Generate post
+const loadingSteps = [
+  'يحلل الفكرة ويفهم السياق...',
+  'يكتب الكابشن بعامية سعودية...',
+  'يختار الهاشتاقات المناسبة...',
+  'يحدد أفضل وقت للنشر...',
+  'يراجع المحتوى النهائي...'
+];
+
+async function generatePost() {
+  const topic = document.getElementById('topicInput').value.trim();
+  if (!topic) { document.getElementById('topicInput').focus(); return; }
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('loadingCard').style.display = 'flex';
+  document.getElementById('genBtn').disabled = true;
+
+  let stepIdx = 0;
+  const interval = setInterval(() => {
+    if (stepIdx < loadingSteps.length)
+      document.getElementById('loadingStep').textContent = loadingSteps[stepIdx++];
+  }, 700);
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+        "x-api-key": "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",
+        "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: `أنت مدير سوشل ميديا لشركة "Beacon PM" السعودية المتخصصة في الواجهات الزجاجية والإنشاءات المعدنية والمقاولات العامة.
+شعار الشركة: "حيث الدقة تبني، والجمال يدوم"
+
+اكتب بوست انستقرام احترافي عن: "${topic}"
+النوع: ${selectedType}
+اللهجة: عامية سعودية جذابة
+
+أجب بـ JSON فقط بدون أي نص إضافي:
+{
+  "caption": "الكابشن الكامل مع إيموجي، ٤-٦ أسطر",
+  "hashtags": ["هاشتاق1","هاشتاق2","هاشتاق3","هاشتاق4","هاشتاق5","هاشتاق6","هاشتاق7","هاشتاق8"],
+  "post_text": "جملة قصيرة قوية للتصميم",
+  "best_day": "أفضل يوم للنشر",
+  "best_time": "أفضل وقت للنشر"
+}`
+        }]
+      })
+    });
+
+    const data = await response.json();
+    clearInterval(interval);
+
+    let content;
+    try {
+      content = JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
+    } catch {
+      content = {
+        caption: `✨ ${topic}\n\nفي Beacon PM نقدم الجودة في كل تفصيلة 💪\nتواصل معنا للاستفسار 📩`,
+        hashtags: ['BeaconPM','مقاولات','واجهات_زجاجية','انشاءات_معدنية','مقاولات_السعودية','الرياض','جودة_التنفيذ','تشييد_وبناء'],
+        post_text: 'حيث الدقة تبني، والجمال يدوم',
+        best_day: 'الأحد',
+        best_time: '٧:٠٠ مساءً'
+      };
+    }
+
+    document.getElementById('loadingCard').style.display = 'none';
+    document.getElementById('genBtn').disabled = false;
+    document.getElementById('topicInput').value = '';
+    renderPost(topic, content);
+
+  } catch(e) {
+    clearInterval(interval);
+    document.getElementById('loadingCard').style.display = 'none';
+    document.getElementById('genBtn').disabled = false;
+    showNotif('❌', 'فشل التوليد — <strong>حاول مرة ثانية</strong>');
+  }
+}
+
+const OPENAI_KEY = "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";
+
+async function generateImage(topic, postText) {
+  const prompt = `Ultra high quality architectural photography, luxury Saudi construction project, ${topic}. Modern glass facade building, professional exterior photography, golden hour lighting, sharp details, photorealistic, no text, no watermark, cinematic composition, 8k quality.`;
+  
+  try {
+    const response = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${OPENAI_KEY}`
+      },
+      body: JSON.stringify({
+        model: "dall-e-3",
+        prompt: prompt,
+        n: 1,
+        size: "1024x1024",
+        quality: "hd"
+      })
+    });
+    const data = await response.json();
+    return data.data[0].url;
+  } catch(e) {
+    return null;
+  }
+}
+
+// Overlay branded graphic design on top of DALL-E photo using Canvas
+function applyBrandOverlay(imgUrl, postText, canvas, topic) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = 1080;
+  canvas.height = 1080;
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    // Draw photo
+    ctx.drawImage(img, 0, 0, 1080, 1080);
+
+    // Dark gradient overlay bottom
+    const grad = ctx.createLinearGradient(0, 400, 0, 1080);
+    grad.addColorStop(0, 'rgba(6,8,15,0)');
+    grad.addColorStop(0.5, 'rgba(6,8,15,0.7)');
+    grad.addColorStop(1, 'rgba(6,8,15,0.95)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    // Top dark overlay
+    const topGrad = ctx.createLinearGradient(0, 0, 0, 200);
+    topGrad.addColorStop(0, 'rgba(6,8,15,0.8)');
+    topGrad.addColorStop(1, 'rgba(6,8,15,0)');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, 1080, 200);
+
+    // Gold top border line
+    const goldGrad = ctx.createLinearGradient(0, 0, 1080, 0);
+    goldGrad.addColorStop(0, 'rgba(197,160,80,0)');
+    goldGrad.addColorStop(0.3, '#c5a050');
+    goldGrad.addColorStop(0.7, '#e8c96a');
+    goldGrad.addColorStop(1, 'rgba(197,160,80,0)');
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(0, 0, 1080, 4);
+
+    // Gold bottom border line
+    ctx.fillStyle = goldGrad;
+    ctx.fillRect(0, 1076, 1080, 4);
+
+    // Top left corner bracket
+    ctx.strokeStyle = 'rgba(197,160,80,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(40, 80); ctx.lineTo(40, 40); ctx.lineTo(80, 40); ctx.stroke();
+
+    // Top right corner bracket
+    ctx.beginPath(); ctx.moveTo(1000, 40); ctx.lineTo(1040, 40); ctx.lineTo(1040, 80); ctx.stroke();
+
+    // Bottom left corner bracket
+    ctx.beginPath(); ctx.moveTo(40, 1000); ctx.lineTo(40, 1040); ctx.lineTo(80, 1040); ctx.stroke();
+
+    // Bottom right corner bracket
+    ctx.beginPath(); ctx.moveTo(1000, 1040); ctx.lineTo(1040, 1040); ctx.lineTo(1040, 1000); ctx.stroke();
+
+    // BPM logo text top center
+    ctx.font = 'bold 28px serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.letterSpacing = '8px';
+    ctx.textAlign = 'right';
+    ctx.fillText('BPM', 1040, 68);
+
+    // Tag badge top left
+    ctx.fillStyle = 'rgba(197,160,80,0.15)';
+    ctx.strokeStyle = 'rgba(197,160,80,0.4)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, 40, 48, 240, 32, 0);
+    ctx.fill(); ctx.stroke();
+    ctx.font = '500 13px Tajawal, Arial';
+    ctx.fillStyle = '#c5a050';
+    ctx.textAlign = 'right';
+    ctx.fillText('مقاولات · زجاج · معدن', 268, 69);
+
+    // Company name
+    ctx.font = 'bold 72px serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'right';
+    ctx.fillText('BEACON', 1040, 920);
+
+    // PM in gold italic
+    ctx.font = 'italic 300 72px serif';
+    ctx.fillStyle = '#c5a050';
+    ctx.textAlign = 'right';
+    const beaconWidth = ctx.measureText('BEACON ').width;
+    ctx.fillText('PM', 1040 - beaconWidth + 30, 920);
+
+    // Sub brand
+    ctx.font = '400 14px Tajawal, Arial';
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.textAlign = 'right';
+    ctx.letterSpacing = '4px';
+    ctx.fillText('PROJECT MANAGEMENT & CONSTRUCTION', 1040, 948);
+
+    // Gold divider line
+    ctx.strokeStyle = '#c5a050';
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.moveTo(40, 968); ctx.lineTo(200, 968); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Diamond
+    ctx.fillStyle = '#c5a050';
+    ctx.save();
+    ctx.translate(215, 968);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-5, -5, 10, 10);
+    ctx.restore();
+
+    // Post text / tagline
+    ctx.font = '700 26px Tajawal, Arial';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'right';
+    wrapText(ctx, postText, 1040, 1010, 900, 34);
+
+    // Tagline bottom
+    ctx.font = '300 18px Tajawal, Arial';
+    ctx.fillStyle = 'rgba(197,160,80,0.7)';
+    ctx.textAlign = 'right';
+    ctx.fillText('حيث الدقة تبني، والجمال يدوم', 1040, 1052);
+
+    // Website
+    ctx.font = '400 16px Arial';
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.textAlign = 'left';
+    ctx.fillText('beacon-pm.net', 40, 1052);
+
+    // Convert to image
+    const finalUrl = canvas.toDataURL('image/jpeg', 0.95);
+    const imgContainer = canvas.parentElement;
+    imgContainer.innerHTML = `<img src="${finalUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" />`;
+  };
+  img.onerror = () => {
+    const imgContainer = canvas.parentElement;
+    imgContainer.innerHTML = `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" />`;
+  };
+  img.src = imgUrl;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.lineTo(x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.lineTo(x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.lineTo(x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+      ctx.fillText(line, x, y);
+      line = words[n] + ' ';
+      y += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, y);
+}
+
+function renderPost(topic, content) {
+  postCounter++;
+  const id = `post_${postCounter}`;
+  const card = document.createElement('div');
+  card.className = 'post-card'; card.id = id;
+
+  const hashHTML = content.hashtags.map(h => `<span class="hashtag">#${h.replace('#','')}</span>`).join('');
+  const safeCaption = content.caption.replace(/`/g,"'");
+  const safeTopic = topic.replace(/`/g,"'").substring(0,40);
+
+  card.innerHTML = `
+    <div class="post-card-header">
+      <div class="post-type-badge">✦ ${selectedType} — ${safeTopic}${topic.length>40?'...':''}</div>
+      <div class="post-actions">
+        <button class="action-btn btn-edit" onclick="editPost('${id}')">✏️ تعديل</button>
+        <button class="action-btn btn-reject" onclick="rejectPost('${id}','${safeTopic}')">✗ رفض</button>
+        <button class="action-btn btn-approve" onclick="approvePost('${id}','${safeTopic}','${content.best_day}','${content.best_time}')">✓ موافقة</button>
+      </div>
+    </div>
+    <div class="post-card-body">
+      <div class="post-content">
+        <div>
+          <div class="content-label">الكابشن</div>
+          <div class="content-text" id="cap_${id}">${content.caption.replace(/\n/g,'<br>')}</div>
+        </div>
+        <div>
+          <div class="content-label">الهاشتاقات</div>
+          <div class="hashtags-wrap">${hashHTML}</div>
+        </div>
+        <div>
+          <div class="content-label">وقت النشر المقترح</div>
+          <div class="meta-row">
+            <div class="meta-badge"><div class="dot" style="background:var(--green)"></div>${content.best_day}</div>
+            <div class="meta-badge"><div class="dot" style="background:var(--gold)"></div>${content.best_time}</div>
+            <div class="meta-badge"><div class="dot" style="background:var(--blue)"></div>انستقرام</div>
+          </div>
+        </div>
+      </div>
+      <div class="post-preview">
+        <div class="preview-label">صورة البوست 🎨</div>
+        <div class="preview-img" id="img_${id}" style="background:#06080f;overflow:hidden;">
+          <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div class="loading-spinner" style="width:24px;height:24px;border-width:2px;"></div>
+            <div style="font-size:10px;color:var(--text-faint)">يولّد الصورة بـ DALL-E...</div>
+          </div>
+        </div>
+        <button class="action-btn btn-edit" style="width:100%;margin-top:6px;font-size:10px;" id="regen_${id}" onclick="regenerateImage('${id}','${safeTopic}','${content.post_text.replace(/'/g,'').replace(/"/g,'')}')">🔄 صورة جديدة</button>
+        <div class="preview-label" style="margin-top:8px">جدول النشر</div>
+        <div class="schedule-pick">
+          <select>
+            <option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option>
+            <option>الأربعاء</option><option>الخميس</option><option>الجمعة</option><option>السبت</option>
+          </select>
+          <select>
+            <option>٧:٠٠ م</option><option>٨:٠٠ م</option><option>٦:٠٠ م</option>
+            <option>١٢:٠٠ م</option><option>١٠:٠٠ ص</option><option>٩:٠٠ م</option>
+          </select>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('postsContainer').prepend(card);
+  card.scrollIntoView({ behavior:'smooth', block:'start' });
+
+  // Generate image automatically
+  generateImage(topic, content.post_text).then(url => {
+    const imgContainer = document.getElementById(`img_${id}`);
+    if (url) {
+      // Create canvas for overlay
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = 'width:100%;height:100%;border-radius:8px;display:block;';
+      imgContainer.innerHTML = '';
+      imgContainer.appendChild(canvas);
+      applyBrandOverlay(url, content.post_text, canvas, topic);
+    } else {
+      imgContainer.innerHTML = `
+        <div class="pi-bg"></div>
+        <div class="pi-corner-tl"></div>
+        <div class="pi-corner-br"></div>
+        <div class="pi-logo" style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#fff;position:relative;z-index:1;">BEACON <span style="color:var(--gold);font-style:italic;font-weight:300;">PM</span></div>
+        <div style="font-size:8px;color:var(--text-dim);text-align:center;position:relative;z-index:1;padding:0 8px;">${content.post_text}</div>`;
+    }
+  });
+}
+
+async function regenerateImage(id, topic, postText) {
+  const imgContainer = document.getElementById(`img_${id}`);
+  imgContainer.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;">
+      <div class="loading-spinner" style="width:24px;height:24px;border-width:2px;"></div>
+      <div style="font-size:10px;color:var(--text-faint)">يولّد صورة جديدة...</div>
+    </div>`;
+  
+  const url = await generateImage(topic, postText);
+  if (url) {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'width:100%;height:100%;border-radius:8px;display:block;';
+    imgContainer.innerHTML = '';
+    imgContainer.appendChild(canvas);
+    applyBrandOverlay(url, postText, canvas, topic);
+    showNotif('🎨', 'تم توليد صورة جديدة <strong>✅</strong>');
+  } else {
+    showNotif('❌', 'فشل توليد الصورة — <strong>حاول مرة ثانية</strong>');
+  }
+}
+
+function approvePost(id, topic, day, time) {
+  const card = document.getElementById(id);
+  card.style.borderColor = 'rgba(46,204,113,0.3)';
+  card.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+  addToQueue(topic, `${day} — ${time}`, 'approved');
+  showNotif('✅', `تمت الموافقة — <strong>سيُنشر ${day} ${time}</strong>`);
+  setTimeout(() => card.style.opacity = '0.6', 800);
+}
+
+function rejectPost(id, topic) {
+  const card = document.getElementById(id);
+  card.style.borderColor = 'rgba(231,76,60,0.25)';
+  card.style.opacity = '0.5';
+  card.querySelectorAll('.action-btn').forEach(b => b.disabled = true);
+  addToQueue(topic, '', 'rejected');
+  showNotif('❌', 'تم رفض البوست — <strong>لن يُنشر</strong>');
+}
+
+function editPost(id) {
+  const el = document.getElementById(`cap_${id}`);
+  const ta = document.createElement('textarea');
+  ta.value = el.innerText;
+  ta.style.cssText = 'width:100%;min-height:110px;background:var(--surface3);border:1px solid rgba(197,160,80,0.3);border-radius:8px;color:var(--text);font-family:Tajawal,sans-serif;font-size:13px;padding:12px;direction:rtl;line-height:1.8;outline:none;resize:vertical;';
+  el.replaceWith(ta); ta.focus();
+  ta.onblur = () => {
+    const nd = document.createElement('div');
+    nd.className = 'content-text'; nd.id = `cap_${id}`;
+    nd.innerHTML = ta.value.replace(/\n/g,'<br>');
+    ta.replaceWith(nd);
+  };
+  showNotif('✏️', 'وضع التعديل — <strong>عدّل ثم اضغط خارج</strong>');
+}
+
+function addToQueue(topic, time, status) {
+  queueCount++;
+  document.getElementById('queueCount').textContent = queueCount;
+
+  const list = document.getElementById('queueList');
+  const empty = list.querySelector('div[style]');
+  if (empty) empty.remove();
+
+  const item = document.createElement('div');
+  item.className = `queue-item ${status}`;
+  item.innerHTML = `
+    <div class="queue-left">
+      <div class="queue-type">${selectedType}</div>
+      <div class="queue-preview">${topic}</div>
+    </div>
+    <div>
+      <div class="queue-status ${status}">${status==='approved'?`✓ ${time}`:'✗ مرفوض'}</div>
+    </div>`;
+  list.prepend(item);
+}
+
+function showNotif(icon, text) {
+  const n = document.getElementById('notification');
+  document.getElementById('notifIcon').textContent = icon;
+  document.getElementById('notifText').innerHTML = text;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+// Init
+renderIdeaBankSidebar();
+</script>
+</body>
+</html>
